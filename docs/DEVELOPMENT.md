@@ -23,6 +23,9 @@ output, check details and error hints stay in English.
 `bash scripts/build.sh` writes `dist/Odojo-Setup.exe` (NSIS, per-user, bundles uv) and `dist/odojo-linux.tar.gz`.
 The installer is not code-signed, so Windows SmartScreen warns on downloaded copies.
 
+The README's download buttons point at the files in `downloads/` on the `main` branch. To publish a new build,
+copy the three files from `dist/` into `downloads/` and commit them.
+
 The display name lives in three places: `APP_NAME` in `devkit/engine.py`, the title and brand in `devkit/ui.html`,
 and `APP` in `installer/odojo.nsi`. Internal names (`.odoo-devkit`, `devkit_hello`, `postgresql-devkit-16`) are
 kept so existing installs keep working.

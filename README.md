@@ -6,8 +6,8 @@
 Odoo Community 17, 18, 19 and 20 on your own machine. One click per version, every step tested.</p>
 
 <p align="center">
-  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%2F%2011-0E6B5C?style=for-the-badge"></a>
-  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Ubuntu%20%2F%20Debian-12302C?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%2F%2011-0E6B5C?style=for-the-badge"></a>
+  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Ubuntu%20%2F%20Debian-12302C?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -30,13 +30,13 @@ Then it puts you in your `custom-addons` folder so you can write your first modu
 
 | System | Download | Then |
 | --- | --- | --- |
-| Windows 10 / 11 | [**Odojo-Setup.exe**](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe) | Run it, then open Odojo from the Start menu |
-| Ubuntu / Debian | [**odojo-linux.tar.gz**](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz) | Extract, then `bash odojo/install-linux.sh` |
+| Windows 10 / 11 | [**Odojo-Setup.exe**](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe) | Run it, then open Odojo from the Start menu |
+| Ubuntu / Debian | [**odojo-linux.tar.gz**](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz) | Extract, then `bash odojo/install-linux.sh` |
 
 Linux, in one line:
 
 ```bash
-curl -L https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz | tar xz && bash odojo/install-linux.sh
+curl -L https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz | tar xz && bash odojo/install-linux.sh
 ```
 
 > **Windows shows "Windows protected your PC"?** The installer is not code-signed yet. Click **More info**, then

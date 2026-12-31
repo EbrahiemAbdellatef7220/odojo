@@ -6,8 +6,8 @@ For developers setting up Odoo for the first time. It explains what Odojo put on
 
 | System | How |
 |------------------|-------------------------------------------------------------------------------------------------------------------------|
-| Windows 10 or 11 | Download [`Odojo-Setup.exe`](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe) and run it once, then open **Odojo** from the Start menu or the desktop shortcut.                            |
-| Ubuntu or Debian | Download [`odojo-linux.tar.gz`](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz), extract it, open a terminal in the `odojo` folder and run `bash install-linux.sh` once. Odojo then appears in your applications menu. |
+| Windows 10 or 11 | Download [`Odojo-Setup.exe`](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe) and run it once, then open **Odojo** from the Start menu or the desktop shortcut.                            |
+| Ubuntu or Debian | Download [`odojo-linux.tar.gz`](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz), extract it, open a terminal in the `odojo` folder and run `bash install-linux.sh` once. Odojo then appears in your applications menu. |
 
 Odojo opens in its own window. Pick a version and click Install. Closing the window closes Odojo; Odoo servers you started keep running until you stop them.
 

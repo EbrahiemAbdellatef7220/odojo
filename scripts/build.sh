@@ -24,3 +24,4 @@ tar -C build -czf dist/odojo-linux.tar.gz odojo
 
 (cd dist && sha256sum Odojo-Setup.exe odojo-linux.tar.gz > SHA256SUMS.txt)
 ls -la dist
+echo "To publish: copy dist/Odojo-Setup.exe, dist/odojo-linux.tar.gz and dist/SHA256SUMS.txt into downloads/ and commit."

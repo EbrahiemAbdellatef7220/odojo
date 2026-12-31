@@ -8,8 +8,8 @@
 
 | النظام | الطريقة |
 |------------------|-------------------------------------------------------------------------------------------------------|
-| Windows 10 أو 11 | نزّل [`Odojo-Setup.exe`](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe) وشغّله مرة واحدة، ثم افتح **Odojo** من قائمة Start أو من اختصار سطح المكتب.            |
-| Ubuntu أو Debian | نزّل [`odojo-linux.tar.gz`](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz) وفكّ ضغطه، ثم افتح terminal داخل مجلد odojo ونفّذ `bash install-linux.sh` مرة واحدة، فيظهر Odojo في قائمة التطبيقات. |
+| Windows 10 أو 11 | نزّل [`Odojo-Setup.exe`](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe) وشغّله مرة واحدة، ثم افتح **Odojo** من قائمة Start أو من اختصار سطح المكتب.            |
+| Ubuntu أو Debian | نزّل [`odojo-linux.tar.gz`](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz) وفكّ ضغطه، ثم افتح terminal داخل مجلد odojo ونفّذ `bash install-linux.sh` مرة واحدة، فيظهر Odojo في قائمة التطبيقات. |
 
 يفتح Odojo في نافذة خاصة به. اختر إصدارًا واضغط «تثبيت». إغلاق النافذة يغلق Odojo، أما خوادم Odoo التي شغّلتها فتبقى تعمل حتى توقفها.
 

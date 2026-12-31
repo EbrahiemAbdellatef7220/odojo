@@ -8,8 +8,8 @@
 Odoo Community بإصداراته 17 و 18 و 19 و 20 على جهازك. ضغطة واحدة لكل إصدار، وكل خطوة تُختبر.</p>
 
 <p align="center">
-  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe"><img alt="تنزيل لنظام Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%2F%2011-0E6B5C?style=for-the-badge"></a>
-  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz"><img alt="تنزيل لنظام Linux" src="https://img.shields.io/badge/Download-Ubuntu%20%2F%20Debian-12302C?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe"><img alt="تنزيل لنظام Windows" src="https://img.shields.io/badge/Download-Windows%2010%20%2F%2011-0E6B5C?style=for-the-badge"></a>
+  <a href="https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz"><img alt="تنزيل لنظام Linux" src="https://img.shields.io/badge/Download-Ubuntu%20%2F%20Debian-12302C?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
 <p align="center"><a href="docs/GUIDE.ar.md">الدليل الكامل</a> &nbsp;|&nbsp; <a href="README.md">English</a></p>
@@ -28,13 +28,13 @@ Odoo Community بإصداراته 17 و 18 و 19 و 20 على جهازك. ضغط
 
 | النظام | التنزيل | بعدها |
 | --- | --- | --- |
-| Windows 10 / 11 | [**Odojo-Setup.exe**](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/Odojo-Setup.exe) | شغّله ثم افتح Odojo من قائمة Start |
-| Ubuntu / Debian | [**odojo-linux.tar.gz**](https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz) | فكّ الضغط ثم نفّذ `bash odojo/install-linux.sh` |
+| Windows 10 / 11 | [**Odojo-Setup.exe**](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/Odojo-Setup.exe) | شغّله ثم افتح Odojo من قائمة Start |
+| Ubuntu / Debian | [**odojo-linux.tar.gz**](https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz) | فكّ الضغط ثم نفّذ `bash odojo/install-linux.sh` |
 
 على Linux بسطر واحد:
 
 ```bash
-curl -L https://github.com/EbrahiemAbdellatef7220/odojo/releases/latest/download/odojo-linux.tar.gz | tar xz && bash odojo/install-linux.sh
+curl -L https://github.com/EbrahiemAbdellatef7220/odojo/raw/main/downloads/odojo-linux.tar.gz | tar xz && bash odojo/install-linux.sh
 ```
 
 > **ظهرت رسالة «Windows protected your PC»؟** المثبِّت غير موقَّع رقميًا بعد. اضغط **More info** ثم **Run anyway**.
