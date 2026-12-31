@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+build/
+dist/
+installer/uv.exe
+installer/Odojo-Setup.exe
+devkit-report.txt
+devkit-test.log
+.DS_Store

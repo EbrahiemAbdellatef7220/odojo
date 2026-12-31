@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odojo</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+:root { --bg:#F1F4F3; --surface:#fff; --ink:#172624; --muted:#5C6B68; --line:#D7DEDC; --trail:#0E6B5C; --trail-soft:#DCEDE9;
+  --side:#12302C; --side-ink:#C9DAD6; --amber:#B97A06; --amber-soft:#FBF0D9; --red:#B93A2E; --red-soft:#FBE9E6;
+  --log-bg:#13211F; --log-ink:#CFE0DC;
+  --sans:"Segoe UI Variable Text","Segoe UI","Noto Sans Arabic","Noto Sans",Ubuntu,Tahoma,system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"Ubuntu Mono","DejaVu Sans Mono",monospace;
+  --script:"Segoe Script","Brush Script MT","Lucida Handwriting",cursive; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { font:14px/1.5 var(--sans); color:var(--ink); background:var(--bg); display:grid; grid-template-columns:216px minmax(0,1fr);
+  height:100vh; overflow:hidden; }
+h1, h2, h3, p { margin:0; }
+button { font:inherit; color:inherit; cursor:pointer; }
+:focus-visible { outline:2px solid var(--trail); outline-offset:2px; }
+code, .ltr { direction:ltr; unicode-bidi:isolate; }
+
+/* Sidebar */
+.side { background:var(--side); color:var(--side-ink); display:flex; flex-direction:column; padding:18px 12px 14px; }
+.brand { display:flex; align-items:center; gap:10px; padding:0 8px 18px; }
+.brand img { width:32px; height:32px; flex:none; }
+.brand-name { color:#fff; font-weight:700; font-size:18px; line-height:1.1; letter-spacing:.01em; }
+.brand-sub { font-size:11.5px; opacity:.75; }
+.nav button { display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border:0; border-radius:7px; background:none;
+  color:inherit; font-weight:500; margin-bottom:2px; text-align:start; }
+.nav button:hover { background:rgba(255,255,255,.06); }
+.nav button.on { background:rgba(255,255,255,.12); color:#fff; font-weight:600; }
+.nav .count { margin-inline-start:auto; font-size:12px; background:rgba(255,255,255,.14); border-radius:99px; padding:0 8px; }
+.nav .count.warn { background:var(--amber); color:#fff; }
+.side-foot { margin-top:auto; padding:0 8px; font-size:13px; }
+.side-foot button { border:0; background:none; padding:3px 0; color:inherit; text-decoration:underline; text-align:start; }
+.sign { margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.14); font-size:11.5px; opacity:.9; }
+.sign b { display:block; font:400 17px/1.3 var(--script); color:#fff; direction:ltr; unicode-bidi:isolate; }
+
+/* Main */
+main { overflow:auto; padding:22px 28px 34px; }
+.head { display:flex; align-items:flex-start; gap:14px; margin-bottom:16px; }
+.head h1 { font-size:22px; letter-spacing:-.01em; }
+.head p { color:var(--muted); font-size:13px; max-width:62ch; }
+.head-right { margin-inline-start:auto; display:flex; align-items:center; gap:10px; flex:none; }
+.ready { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:99px;
+  padding:5px 14px 5px 8px; font-weight:600; font-size:13px; white-space:nowrap; }
+[dir=rtl] .ready { padding:5px 8px 5px 14px; }
+.dot { width:18px; height:18px; border-radius:50%; background:var(--trail); color:#fff; display:grid; place-items:center; font-size:11px; flex:none; }
+.dot.warn { background:var(--amber); }
+
+/* Language switch: two glyph tiles with a sliding thumb */
+.lang { position:relative; display:grid; grid-template-columns:1fr 1fr; width:116px; height:36px; padding:3px; border-radius:99px;
+  background:var(--side); border:0; direction:ltr; }
+.lang::before { content:""; position:absolute; top:3px; bottom:3px; left:3px; width:55px; border-radius:99px; background:#fff;
+  transition:transform .28s cubic-bezier(.3,1.4,.5,1); box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.lang.ar::before { transform:translateX(55px); }
+.lang span { position:relative; display:grid; place-items:center; font-weight:700; font-size:13px; color:var(--side-ink); transition:color .2s; }
+.lang span:last-child { font-size:16px; line-height:1; padding-bottom:2px; }
+.lang:not(.ar) span:first-child, .lang.ar span:last-child { color:var(--trail); }
+@media (prefers-reduced-motion: reduce) { .lang::before { transition:none; } }
+
+.banner { padding:10px 14px; border-radius:7px; background:var(--amber-soft); border:1px solid #EBD49C; margin-bottom:14px; }
+
+/* Task panel */
+.task { background:var(--surface); border:1px solid var(--line); border-inline-start:4px solid var(--amber); border-radius:8px;
+  padding:14px 18px; margin-bottom:18px; }
+.task.done { border-inline-start-color:var(--trail); }
+.task.failed { border-inline-start-color:var(--red); }
+.task-top { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.task-top strong { font-size:15px; }
+.task-top .where { color:var(--muted); font-size:13px; }
+.task-top .links { margin-inline-start:auto; display:flex; gap:14px; }
+.linkbtn { border:0; background:none; padding:0; color:var(--trail); font-size:13px; text-decoration:underline; }
+.bar { height:8px; background:#E6ECEA; border-radius:99px; margin:10px 0 8px; overflow:hidden; display:flex; }
+.bar i { display:block; height:100%; background:var(--trail); border-radius:99px; transition:width .4s; }
+.task.failed .bar i { background:var(--red); }
+.steps { display:flex; gap:6px; font-size:12.5px; color:var(--muted); flex-wrap:wrap; }
+.steps .done, .steps .running { font-weight:600; color:var(--ink); }
+.steps .failed { font-weight:600; color:var(--red); }
+.steps .sep { opacity:.5; }
+.problem { background:var(--red-soft); border:1px solid #EDC2BC; border-radius:6px; padding:10px 14px; margin-top:12px; }
+.problem strong { display:block; }
+.problem pre, .toast pre { font:12.5px/1.5 var(--mono); white-space:pre-wrap; margin:6px 0 0; direction:ltr; text-align:left; }
+.success { background:var(--trail-soft); border-radius:6px; padding:9px 14px; margin-top:12px; }
+.log { background:var(--log-bg); color:var(--log-ink); font:12px/1.55 var(--mono); border-radius:6px; padding:10px 12px;
+  max-height:230px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; margin:12px 0 0; direction:ltr; text-align:left; }
+
+/* Version rows */
+.row { background:var(--surface); border:1px solid var(--line); border-radius:8px; display:grid;
+  grid-template-columns:104px minmax(0,1fr) auto; gap:4px 18px; align-items:center; padding:14px 18px; margin-bottom:10px; }
+.row.off { background:transparent; border-style:dashed; }
+.ver { font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.1; direction:ltr; unicode-bidi:isolate; }
+.row .tag { display:block; font-size:12px; font-weight:500; color:var(--muted); }
+.pill { display:inline-block; font-size:12px; font-weight:700; padding:1px 10px; border-radius:99px; border:1px solid var(--line); color:var(--muted); }
+.pill.run { color:var(--trail); border-color:var(--trail); background:var(--trail-soft); }
+.pill.work { color:var(--amber); border-color:var(--amber); background:var(--amber-soft); }
+.info { min-width:0; }
+.line1 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.line1 .addr { font:13px var(--mono); color:var(--trail); border:0; background:none; padding:0; text-decoration:underline; }
+.line2 { color:var(--muted); font-size:13px; margin-top:3px; overflow-wrap:anywhere; }
+.line2 code, .hint code { font:12.5px var(--mono); color:var(--ink); }
+.okline { border:0; background:none; padding:0; color:var(--trail); font-weight:600; font-size:13px; }
+.okline.bad { color:var(--red); }
+.acts { display:flex; gap:8px; align-items:center; }
+.btn { display:inline-block; border:1px solid var(--line); background:var(--surface); border-radius:7px; padding:7px 13px;
+  font:600 13.5px var(--sans); color:var(--ink); white-space:nowrap; text-decoration:none; }
+.btn:hover:not(:disabled) { border-color:var(--ink); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.btn.pri { background:var(--trail); border-color:var(--trail); color:#fff; padding:8px 20px; font-size:14px; }
+.btn.pri:hover:not(:disabled) { background:#0A5548; border-color:#0A5548; }
+.btn.ghost { border-color:transparent; color:var(--muted); padding:7px 8px; }
+.btn.danger:hover:not(:disabled) { color:var(--red); border-color:var(--red); }
+.sub { grid-column:2 / 4; display:flex; gap:8px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line);
+  padding-top:10px; margin-top:8px; position:relative; }
+.sub .hint { margin-inline-start:auto; color:var(--muted); font-size:13px; }
+.menu { position:absolute; top:calc(100% - 2px); inset-inline-start:0; z-index:5; background:var(--surface); border:1px solid var(--line);
+  border-radius:8px; box-shadow:0 10px 30px rgba(23,38,36,.18); padding:6px; display:none; min-width:190px; }
+.menu.open { display:block; }
+.menu button { display:block; width:100%; border:0; background:none; padding:7px 10px; border-radius:6px; text-align:start; font-weight:500; }
+.menu button:hover:not(:disabled) { background:var(--bg); }
+.menu button:disabled { opacity:.45; cursor:not-allowed; }
+.menu .danger { color:var(--red); }
+.more-wrap { position:relative; }
+
+/* Machine view */
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 20px; max-width:760px; }
+.tool { padding:13px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:2px 8px; }
+.tool:first-child { border-top:0; }
+.tool .mark { width:18px; height:18px; border-radius:50%; background:var(--trail); color:#fff; display:grid; place-items:center;
+  font-size:11px; font-weight:700; margin-top:3px; }
+.tool .mark.missing { background:transparent; border:1.5px dashed var(--muted); }
+.tool-name { font-weight:600; }
+.tool-ver { font:12px var(--mono); color:var(--muted); direction:ltr; }
+.tool-why { grid-column:2 / 4; color:var(--muted); font-size:13px; }
+.tool-note { grid-column:2 / 4; color:var(--amber); font-size:13px; }
+.below { display:flex; gap:12px; align-items:center; margin-top:14px; color:var(--muted); font-size:13px; }
+
+/* Guide and settings */
+.guide { width:100%; height:calc(100vh - 110px); border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.form { max-width:560px; }
+.field { display:block; margin-bottom:16px; }
+.field > span { display:block; font-weight:600; margin-bottom:4px; }
+.field small { display:block; color:var(--muted); margin-top:4px; }
+.field input[type=text], .field input[type=password] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px;
+  font:13.5px var(--mono); direction:ltr; }
+.note { color:var(--muted); font-size:13px; max-width:62ch; margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+
+/* Dialogs and toast */
+dialog { border:1px solid var(--line); border-radius:10px; padding:22px 24px; width:min(560px,92vw); color:var(--ink);
+  box-shadow:0 18px 50px rgba(23,38,36,.25); }
+dialog::backdrop { background:rgba(23,38,36,.45); }
+dialog h2 { font-size:20px; margin-bottom:6px; }
+dialog p { color:var(--muted); margin-bottom:12px; }
+dialog ol { margin:0 0 14px; padding-inline-start:22px; }
+dialog ol li { margin-bottom:5px; }
+dialog ol small { display:block; color:var(--muted); font-size:13px; }
+.check { display:flex; gap:10px; align-items:flex-start; margin-bottom:14px; }
+.check input { margin-top:4px; }
+.check small { color:var(--muted); display:block; }
+.dialog-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:6px; }
+.dialog-error { color:var(--red); margin-bottom:10px; white-space:pre-wrap; }
+#logDialog { width:min(900px,94vw); }
+#logDialog .log { max-height:60vh; min-height:240px; margin-bottom:14px; }
+.checklist { list-style:none; margin:0 0 14px; padding:0; max-height:58vh; overflow:auto; }
+.checklist li { display:grid; grid-template-columns:22px minmax(0,1fr); gap:2px 8px; padding:7px 0; border-top:1px solid var(--line); }
+.checklist li:first-child { border-top:0; }
+.checklist .mark { width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; color:#fff;
+  background:var(--trail); margin-top:2px; }
+.checklist .mark.fail { background:var(--red); }
+.checklist .mark.note { background:var(--amber); }
+.checklist small { grid-column:2; color:var(--muted); font-size:13px; overflow-wrap:anywhere; direction:ltr; text-align:start; unicode-bidi:plaintext; }
+.toast { position:fixed; inset-inline-end:20px; bottom:20px; width:min(460px,90vw); background:var(--ink); color:#fff; border-radius:8px;
+  padding:12px 14px; display:none; z-index:20; }
+.toast.show { display:block; }
+.toast button { float:inline-end; background:none; border:0; color:#fff; font-size:16px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><img src="/icon.svg" alt=""><div><div class="brand-name">Odojo</div><div class="brand-sub" data-t="brandSub"></div></div></div>
+  <nav class="nav">
+    <button data-view="versions" class="on"><span data-t="navVersions"></span><span class="count" id="countVersions"></span></button>
+    <button data-view="machine"><span data-t="navMachine"></span><span class="count" id="countMachine" hidden></span></button>
+    <button data-view="guide"><span data-t="navGuide"></span></button>
+    <button data-view="settings"><span data-t="navSettings"></span></button>
+  </nav>
+  <div class="side-foot">
+    <button data-act="report" data-t="report"></button>
+    <div class="sign"><span data-t="craftedBy"></span><b id="author"></b></div>
+  </div>
+</aside>
+
+<main>
+  <div class="head">
+    <div><h1 id="title"></h1><p id="lead"></p></div>
+    <div class="head-right">
+      <button class="lang" id="lang" data-act="lang" aria-label="Language: English / Arabic"><span>EN</span><span>ع</span></button>
+      <button class="ready" id="ready" data-view="machine"></button>
+    </div>
+  </div>
+  <div id="banners"></div>
+
+  <section id="view-versions">
+    <div id="task"></div>
+    <div id="versions"></div>
+  </section>
+
+  <section id="view-machine" hidden>
+    <div class="panel" id="tools"></div>
+    <div class="below"><button class="btn" data-act="recheck" data-t="checkAgain"></button><span data-t="missingAuto"></span></div>
+  </section>
+
+  <section id="view-guide" hidden><iframe class="guide" id="guideFrame" title="Guide"></iframe></section>
+
+  <section id="view-settings" hidden>
+    <div class="form">
+      <label class="field"><span data-t="setWorkspace"></span>
+        <input type="text" id="setWorkspace" spellcheck="false"><small data-t="setWorkspaceHelp"></small></label>
+      <label class="field" id="setPgField"><span data-t="setPg"></span>
+        <input type="password" id="setPg" autocomplete="off"><small data-t="setPgHelp"></small></label>
+      <div class="dialog-error" id="settingsError"></div>
+      <button class="btn pri" id="settingsGo" data-t="saveSettings"></button>
+      <p class="note" data-t="uninstallNote"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="installDialog">
+  <h2 id="installTitle"></h2>
+  <p data-t="installIntro"></p>
+  <ol id="installPlan"></ol>
+  <label class="check"><input type="checkbox" id="installRtl" checked><span><span data-t="rtlLabel"></span><small data-t="rtlHelp"></small></span></label>
+  <p data-t="installSize"></p>
+  <div class="dialog-foot"><button class="btn" data-close data-t="cancel"></button><button class="btn pri" id="installGo"></button></div>
+</dialog>
+
+<dialog id="moduleDialog">
+  <h2 data-t="newModule"></h2>
+  <p id="moduleWhere"></p>
+  <label class="field"><span data-t="techName"></span>
+    <input type="text" id="moduleName" placeholder="library_books" autocomplete="off" spellcheck="false"><small data-t="techNameHelp"></small></label>
+  <div class="dialog-error" id="moduleError"></div>
+  <div class="dialog-foot"><button class="btn" data-close data-t="cancel"></button><button class="btn pri" id="moduleGo" data-t="createModule"></button></div>
+</dialog>
+
+<dialog id="removeDialog">
+  <h2 id="removeTitle"></h2>
+  <p data-t="removeBody"></p>
+  <p><strong style="color:var(--ink)" data-t="removeKept"></strong></p>
+  <div class="dialog-foot"><button class="btn" data-close data-t="cancel"></button><button class="btn danger" id="removeGo"></button></div>
+</dialog>
+
+<dialog id="checksDialog">
+  <h2 id="checksTitle"></h2>
+  <p id="checksWhen"></p>
+  <ul class="checklist" id="checksList"></ul>
+  <div class="dialog-foot"><button class="btn" data-close data-t="close"></button></div>
+</dialog>
+
+<dialog id="logDialog">
+  <h2 id="logTitle"></h2>
+  <pre class="log" id="logBody"></pre>
+  <div class="dialog-foot"><button class="btn" data-close data-t="close"></button></div>
+</dialog>
+
+<div class="toast" id="toast"><button aria-label="Dismiss" data-act="toast-close">&times;</button><strong id="toastMsg"></strong><pre id="toastHint"></pre></div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const T = {
+en: {
+  brandSub: "Where Odoo developers train", navVersions: "Versions", navMachine: "This machine", navGuide: "Guide", navSettings: "Settings",
+  report: "Save a report for your mentor", craftedBy: "Crafted by",
+  titleVersions: "Odoo versions", leadVersions: "Each version has its own folder, Python environment, database user and port, so they run side by side.",
+  titleMachine: "This machine", leadMachine: "What Odoo needs on this computer, and why.",
+  titleGuide: "Guide", leadGuide: "From an empty folder to your first module.",
+  titleSettings: "Settings", leadSettings: "",
+  ready: "This machine is ready", notReady: "{n} tools to install", checkAgain: "Check again",
+  missingAuto: "Anything missing is installed with your first Odoo version.",
+  optional: "optional", notInstalledTool: "not installed",
+  demo: "Demo mode. This shows sample data, nothing is installed or started.",
+  unsupported: "Odojo installs on Windows and on Ubuntu or Debian. On {os} you can look around, but Install is switched off.",
+  Latest: "Latest", Supported: "Supported", Older: "Older",
+  running: "Running", stopped: "Stopped", notInstalled: "Not installed", installing: "Installing", working: "Working",
+  start: "Start", starting: "Starting", stop: "Stop", stopping: "Stopping", openOdoo: "Open Odoo", install: "Install",
+  folder: "Open modules folder", code: "Open in VS Code", newModule: "New module", more: "More",
+  logs: "Logs", runChecks: "Run checks", update: "Update", remove: "Remove",
+  yourModules: "Your modules:", needs: "Needs PostgreSQL {pg} or newer. Runs on port {port}. About 1.5 GB.",
+  waitOthers: "You can keep using the other versions while this finishes.",
+  firstTime: "First time? Create a database. Master password:",
+  checksOk: "All {n} checks passed", checksBad: "{f} of {n} checks failed", checksNone: "Checks not run yet",
+  jobinstall: "Installing Odoo {v}", jobupdate: "Updating Odoo {v}", jobremove: "Removing Odoo {v}", jobcheck: "Checking Odoo {v}",
+  doneinstall: "Odoo {v} is installed and tested", doneupdate: "Odoo {v} is up to date", doneremove: "Odoo {v} was removed", donecheck: "Odoo {v} passed every check",
+  failed: "{job} stopped", stepOf: "Step {i} of {n}: {name}", showDetails: "Show details", hideDetails: "Hide details", hide: "Hide",
+  afterInstall: "Start it, then create your first database. The database screen asks for a master password:",
+  step_system: "System tools", step_database: "Database user", step_source: "Source code", step_python: "Python packages",
+  step_config: "Configuration", step_test: "Test run", step_checks: "Re-checks", step_remove: "Delete files",
+  why_git: "Downloads the Odoo source code. Later it tracks the modules you write.",
+  why_postgres: "The database. Every Odoo record, from partners to invoices to your own models, is stored here.",
+  why_python: "Odoo is written in Python. Each Odoo version gets its own isolated environment, so packages never clash.",
+  why_wkhtmltopdf: "Turns Odoo's HTML reports into PDF files. Without it, printing an invoice fails.",
+  why_rtlcss: "Builds right-to-left styles. Needed to use Odoo in Arabic.",
+  why_libs: "C headers that a few Python packages compile against (PostgreSQL, LDAP, XML, images).",
+  why_code: "Editor. Odojo writes a ready debug setup for each version.",
+  installTitle: "Install Odoo {v}", installIntro: "Odojo does these six things, in order, and verifies each one before moving on.",
+  plan1: "System tools", plan1miss: "Will install: {list}", plan1ok: "Already on this machine",
+  plan2: "Database user", plan2d: "{u}, used only by Odoo {v}", plan3: "Odoo source code", plan3d: "Downloaded into {p}",
+  plan4: "Python {py} environment", plan4d: "With every package Odoo {v} lists in requirements.txt",
+  plan5: "Configuration", plan5d: "odoo.conf, a VS Code debug setup, and your custom-addons folder",
+  plan6: "Test run", plan6d: "Creates a throwaway database, prints a PDF, loads the login page, then cleans up",
+  rtlLabel: "Arabic (right-to-left) support", rtlHelp: "Adds Node.js and rtlcss.",
+  installSize: "Each version uses about 1.5 GB of disk. Allow 6 to 20 minutes, depending on your connection.",
+  cancel: "Cancel", close: "Close", techName: "Technical name",
+  techNameHelp: "Lowercase letters, digits and underscores. Odoo creates the starter files and Odojo opens the folder.",
+  createdIn: "Created in {p}", createModule: "Create module",
+  removeTitle: "Remove Odoo {v}?", removeGo: "Remove Odoo {v}", removeBody: "This deletes the Odoo source code and the Python environment for this version.",
+  removeKept: "Kept: your custom-addons folder, odoo.conf and your databases.",
+  checksTitle: "Odoo {v} health check", checksWhen: "Last run {at}. Each line was tested on this machine.",
+  logTitle: "Odoo {v} log", noLog: "No log yet. Start this version first.",
+  setWorkspace: "Workspace folder", setWorkspaceHelp: "Odoo versions are installed inside this folder. Keep it short, without spaces or Arabic letters.",
+  setPg: "PostgreSQL password for the postgres user", setPgHelp: "Only needed if you want Odojo to use a PostgreSQL that was on this computer before it. Leave empty to keep the current one.",
+  saveSettings: "Save settings", saved: "Settings saved",
+  uninstallNote: "To remove everything Odojo installed, uninstall Odojo from the Start menu (Windows) or run start.sh --uninstall (Linux). It lists what will be deleted and asks first.",
+  reportSaved: "Report saved. Send this file to your mentor:", wrong: "Something went wrong.",
+},
+ar: {
+  brandSub: "هنا يتدرّب مطوّرو Odoo", navVersions: "الإصدارات", navMachine: "هذا الجهاز", navGuide: "الدليل", navSettings: "الإعدادات",
+  report: "حفظ تقرير لإرساله إلى مشرفك", craftedBy: "من تطوير",
+  titleVersions: "إصدارات Odoo", leadVersions: "لكل إصدار مجلده وبيئة Python ومستخدم قاعدة بيانات ومنفذ خاص به، فتعمل كلها جنبًا إلى جنب.",
+  titleMachine: "هذا الجهاز", leadMachine: "ما يحتاجه Odoo على هذا الجهاز، ولماذا.",
+  titleGuide: "الدليل", leadGuide: "من مجلد فارغ إلى أول موديول تكتبه.",
+  titleSettings: "الإعدادات", leadSettings: "",
+  ready: "الجهاز جاهز", notReady: "أدوات تحتاج تثبيتًا: {n}", checkAgain: "افحص مرة أخرى",
+  missingAuto: "أي أداة ناقصة تُثبَّت تلقائيًا مع أول إصدار Odoo.",
+  optional: "اختياري", notInstalledTool: "غير مثبّت",
+  demo: "وضع العرض. هذه بيانات تجريبية ولا يتم تثبيت أو تشغيل أي شيء.",
+  unsupported: "يعمل التثبيت على Windows وعلى Ubuntu أو Debian. على {os} يمكنك التصفح فقط، وزر التثبيت معطَّل.",
+  Latest: "الأحدث", Supported: "مدعوم", Older: "أقدم",
+  running: "يعمل", stopped: "متوقف", notInstalled: "غير مثبّت", installing: "جارٍ التثبيت", working: "جارٍ العمل",
+  start: "تشغيل", starting: "جارٍ التشغيل", stop: "إيقاف", stopping: "جارٍ الإيقاف", openOdoo: "فتح Odoo", install: "تثبيت",
+  folder: "فتح مجلد الموديولات", code: "فتح في VS Code", newModule: "موديول جديد", more: "المزيد",
+  logs: "السجل", runChecks: "تشغيل الفحوصات", update: "تحديث", remove: "إزالة",
+  yourModules: "موديولاتك:", needs: "يحتاج PostgreSQL {pg} أو أحدث. يعمل على المنفذ {port}. نحو 1.5 جيجابايت.",
+  waitOthers: "يمكنك استخدام الإصدارات الأخرى حتى ينتهي هذا.",
+  firstTime: "أول مرة؟ أنشئ قاعدة بيانات. كلمة المرور الرئيسية:",
+  checksOk: "نجحت كل الفحوصات ({n})", checksBad: "فشل {f} من {n} فحصًا", checksNone: "لم تُشغَّل الفحوصات بعد",
+  jobinstall: "جارٍ تثبيت Odoo {v}", jobupdate: "جارٍ تحديث Odoo {v}", jobremove: "جارٍ إزالة Odoo {v}", jobcheck: "جارٍ فحص Odoo {v}",
+  doneinstall: "تم تثبيت Odoo {v} واختباره", doneupdate: "Odoo {v} محدَّث", doneremove: "تمت إزالة Odoo {v}", donecheck: "نجح Odoo {v} في كل الفحوصات",
+  failed: "توقّف: {job}", stepOf: "الخطوة {i} من {n}: {name}", showDetails: "عرض التفاصيل", hideDetails: "إخفاء التفاصيل", hide: "إخفاء",
+  afterInstall: "شغّله ثم أنشئ أول قاعدة بيانات. شاشة قواعد البيانات تطلب كلمة المرور الرئيسية:",
+  step_system: "أدوات النظام", step_database: "مستخدم قاعدة البيانات", step_source: "الكود المصدري", step_python: "حزم Python",
+  step_config: "الإعدادات", step_test: "تشغيل تجريبي", step_checks: "إعادة الفحص", step_remove: "حذف الملفات",
+  why_git: "ينزّل الكود المصدري لـ Odoo، وبعدها يتتبّع الموديولات التي تكتبها.",
+  why_postgres: "قاعدة البيانات. كل سجل في Odoo، من العملاء إلى الفواتير إلى موديلاتك، يُخزَّن هنا.",
+  why_python: "Odoo مكتوب بلغة Python. لكل إصدار بيئة معزولة خاصة به، فلا تتعارض الحزم.",
+  why_wkhtmltopdf: "يحوّل تقارير Odoo من HTML إلى PDF. بدونه تفشل طباعة الفاتورة.",
+  why_rtlcss: "يبني تنسيقات الاتجاه من اليمين إلى اليسار. ضروري لاستخدام Odoo بالعربية.",
+  why_libs: "ملفات C تحتاجها بعض حزم Python أثناء التثبيت (PostgreSQL وLDAP وXML والصور).",
+  why_code: "محرّر الكود. يجهّز Odojo إعداد التصحيح (debug) لكل إصدار.",
+  installTitle: "تثبيت Odoo {v}", installIntro: "ينفّذ Odojo هذه الخطوات الست بالترتيب، ويتحقق من كل خطوة قبل الانتقال للتالية.",
+  plan1: "أدوات النظام", plan1miss: "سيتم تثبيت: {list}", plan1ok: "موجودة على هذا الجهاز",
+  plan2: "مستخدم قاعدة البيانات", plan2d: "{u}، يستخدمه Odoo {v} فقط", plan3: "الكود المصدري لـ Odoo", plan3d: "يُنزَّل إلى {p}",
+  plan4: "بيئة Python {py}", plan4d: "بكل الحزم المذكورة في requirements.txt لإصدار {v}",
+  plan5: "الإعدادات", plan5d: "ملف odoo.conf وإعداد التصحيح في VS Code ومجلد custom-addons",
+  plan6: "تشغيل تجريبي", plan6d: "ينشئ قاعدة بيانات مؤقتة، يطبع PDF، يفتح صفحة الدخول، ثم ينظّف",
+  rtlLabel: "دعم العربية (من اليمين إلى اليسار)", rtlHelp: "يضيف Node.js و rtlcss.",
+  installSize: "كل إصدار يحتاج نحو 1.5 جيجابايت. المدة من 6 إلى 20 دقيقة حسب سرعة الإنترنت.",
+  cancel: "إلغاء", close: "إغلاق", techName: "الاسم التقني",
+  techNameHelp: "حروف إنجليزية صغيرة وأرقام وشرطة سفلية. ينشئ Odoo الملفات الأولية ويفتح Odojo المجلد.",
+  createdIn: "يُنشأ في {p}", createModule: "إنشاء الموديول",
+  removeTitle: "إزالة Odoo {v}؟", removeGo: "إزالة Odoo {v}", removeBody: "يحذف هذا الكود المصدري لـ Odoo وبيئة Python لهذا الإصدار.",
+  removeKept: "يبقى: مجلد custom-addons وملف odoo.conf وقواعد بياناتك.",
+  checksTitle: "فحص سلامة Odoo {v}", checksWhen: "آخر تشغيل {at}. كل سطر تم اختباره على هذا الجهاز.",
+  logTitle: "سجل Odoo {v}", noLog: "لا يوجد سجل بعد. شغّل هذا الإصدار أولًا.",
+  setWorkspace: "مجلد العمل", setWorkspaceHelp: "تُثبَّت إصدارات Odoo داخل هذا المجلد. اجعله قصيرًا وبدون مسافات أو حروف عربية.",
+  setPg: "كلمة مرور المستخدم postgres في PostgreSQL", setPgHelp: "مطلوبة فقط إذا أردت أن يستخدم Odojo نسخة PostgreSQL كانت على الجهاز من قبل. اتركها فارغة للإبقاء على الحالية.",
+  saveSettings: "حفظ الإعدادات", saved: "تم حفظ الإعدادات",
+  uninstallNote: "لإزالة كل ما ثبّته Odojo: أزل Odojo من قائمة Start في Windows، أو شغّل start.sh --uninstall في Linux. يعرض ما سيُحذف ويسألك أولًا.",
+  reportSaved: "تم حفظ التقرير. أرسل هذا الملف إلى مشرفك:", wrong: "حدث خطأ.",
+} };
+// Check names come from the engine in English; details stay technical and untranslated.
+const CHECKS_AR = { "Git": "Git", "PostgreSQL server": "خادم PostgreSQL", "wkhtmltopdf": "wkhtmltopdf", "wkhtmltopdf makes a PDF": "wkhtmltopdf ينتج PDF",
+  "wkhtmltopdf build": "نسخة wkhtmltopdf", "rtlcss (Arabic layout)": "rtlcss (الواجهة العربية)", "Database login": "الدخول إلى قاعدة البيانات",
+  "PostgreSQL version": "إصدار PostgreSQL", "Can create databases": "صلاحية إنشاء قواعد البيانات", "Odoo source": "كود Odoo المصدري", "Python": "Python",
+  "Packages from requirements.txt": "حزم requirements.txt", "Package conflicts": "تعارض الحزم", "Odoo imports and runs": "Odoo يعمل",
+  "odoo.conf": "odoo.conf", "custom-addons folder": "مجلد custom-addons", "Creates a database": "إنشاء قاعدة بيانات",
+  "Addons folders accepted": "قبول مجلدات addons", "Your modules are visible to Odoo": "Odoo يرى موديولاتك", "Prints a PDF report": "طباعة تقرير PDF",
+  "Compiles stylesheets": "بناء ملفات التنسيق", "Right-to-left styles": "تنسيقات اليمين إلى اليسار", "Web server": "خادم الويب", "Odoo shell": "Odoo shell", "Test run": "التشغيل التجريبي" };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S = null, lang = "en", view = "versions", showLog = false, hiddenJob = null, logTimer = null, dialogVersion = null, openMenu = null;
+const pending = new Set(), lastHtml = {};
+const t = (key, vars = {}) => (T[lang][key] ?? T.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET",
+    headers: { "X-DevKit-Token": TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw j;
+  return j;
+}
+function toast(err) { $("toastMsg").textContent = err.error || t("wrong"); $("toastHint").textContent = err.hint || ""; $("toast").classList.add("show"); }
+function put(id, html) { if (lastHtml[id] === html) return false; lastHtml[id] = html; $(id).innerHTML = html; return true; }
+
+function applyLang() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("lang").classList.toggle("ar", lang === "ar");
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  for (const k in lastHtml) delete lastHtml[k];
+  if (view === "guide") $("guideFrame").src = "/guide?lang=" + lang;
+  if (S) render();
+}
+
+function setView(v) {
+  view = v;
+  for (const name of ["versions", "machine", "guide", "settings"]) $("view-" + name).hidden = name !== v;
+  document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  if (v === "guide") $("guideFrame").src = "/guide?lang=" + lang;
+  if (v === "settings" && S) { $("setWorkspace").value = S.workspace; $("setPg").value = ""; $("settingsError").textContent = "";
+    $("setPgField").hidden = S.platform !== "Windows"; }
+  if (S) render();
+}
+
+function renderHead() {
+  const key = view[0].toUpperCase() + view.slice(1);
+  $("title").textContent = t("title" + key); $("lead").textContent = t("lead" + key);
+  const missing = S.tools.filter((x) => x.required && !x.ok).length;
+  put("ready", `<span class="dot ${missing ? "warn" : ""}">${missing ? "!" : "&#10003;"}</span><span>${missing ? t("notReady", { n: missing }) : t("ready")}</span>`);
+  $("countVersions").textContent = S.versions.filter((v) => v.installed).length;
+  $("countMachine").hidden = !missing; $("countMachine").textContent = missing; $("countMachine").classList.toggle("warn", !!missing);
+  $("author").textContent = S.author;
+  let b = "";
+  if (S.demo) b += `<div class="banner">${esc(t("demo"))}</div>`;
+  if (!S.supported) b += `<div class="banner">${esc(t("unsupported", { os: S.platform }))}</div>`;
+  put("banners", b);
+}
+
+function renderTask() {
+  const job = S.job;
+  if (!job || hiddenJob === job.seq) return put("task", "");
+  const box = $("jobLog"), stick = !box || box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+  const n = job.steps.length, done = job.steps.filter((s) => s.status === "done").length;
+  const cur = job.steps.findIndex((s) => s.status === "running" || s.status === "failed");
+  const jobName = t("job" + job.kind, { v: job.version });
+  let title = jobName, where = "", extra = "";
+  const last = job.log[job.log.length - 1] || "", pct = /(\d+)%/.exec(last);
+  if (job.status === "running" && cur >= 0) {
+    where = t("stepOf", { i: cur + 1, n, name: t("step_" + job.steps[cur].id) }) + (pct && job.steps[cur].id === "source" ? `, <span class="ltr">${pct[1]}%</span>` : "");
+  } else if (job.status === "done") {
+    title = t("done" + job.kind, { v: job.version });
+    if (job.kind === "install") extra = `<div class="success">${esc(t("afterInstall"))} <strong class="ltr">admin</strong></div>`;
+  } else if (job.status === "failed") {
+    title = t("failed", { job: jobName });
+    extra = `<div class="problem"><strong class="ltr">${esc(job.error)}</strong>${job.hint ? `<pre>${esc(job.hint)}</pre>` : ""}</div>`;
+  }
+  const part = job.status === "running" ? (pct && cur >= 0 && job.steps[cur].id === "source" ? pct[1] / 100 : 0.4) : 0;
+  const width = job.status === "done" ? 100 : Math.round(((done + part) / n) * 100);
+  const logOpen = showLog || job.status === "failed";
+  const changed = put("task", `<div class="task ${job.status}">
+    <div class="task-top"><strong>${esc(title)}</strong><span class="where">${where}</span>
+      <span class="links"><button class="linkbtn" data-act="toggle-log">${t(logOpen ? "hideDetails" : "showDetails")}</button>
+      ${job.status !== "running" ? `<button class="linkbtn" data-act="hide-job">${t("hide")}</button>` : ""}</span></div>
+    <div class="bar"><i style="width:${width}%"></i></div>
+    <div class="steps">${job.steps.map((s) => `<span class="${s.status}">${s.status === "done" ? "&#10003; " : ""}${esc(t("step_" + s.id))}</span>`).join('<span class="sep">/</span>')}</div>
+    ${extra}${logOpen ? `<pre class="log" id="jobLog">${esc(job.log.join("\n"))}</pre>` : ""}</div>`);
+  if (changed && stick && $("jobLog")) $("jobLog").scrollTop = $("jobLog").scrollHeight;
+}
+
+function renderVersions() {
+  const job = S.job, busy = job && job.status === "running";
+  const hasCode = S.demo || S.tools.some((x) => x.id === "code" && x.ok);
+  put("versions", S.versions.map((v) => {
+    const working = busy && job.version === v.version, wait = pending.has(v.version), d = `data-v="${v.version}"`;
+    const tag = v.tag === "Latest" ? `<span class="tag">${t("Latest")}</span>` : "";
+    if (!v.installed) {
+      return `<div class="row off"><div class="ver">${v.version}${tag}</div>
+        <div class="info"><div class="line1"><span class="pill ${working ? "work" : ""}">${t(working ? "installing" : "notInstalled")}</span></div>
+          <div class="line2">${working ? t("waitOthers") : t("needs", { pg: v.pg_min, port: v.port })}</div></div>
+        <div class="acts">${working ? "" : `<button class="btn pri" data-act="install" ${d} ${busy || !S.supported ? "disabled" : ""}>${t("install")}</button>`}</div></div>`;
+    }
+    const c = v.checks, url = `http://localhost:${v.port}`;
+    const checks = c ? `<button class="okline ${c.failed ? "bad" : ""}" data-act="checks" ${d}>${c.failed ? "! " + t("checksBad", { f: c.failed, n: c.items.length }) : "&#10003; " + t("checksOk", { n: c.passed })}</button>`
+      : `<span class="line2">${t("checksNone")}</span>`;
+    const pill = working ? `<span class="pill work">${t("working")}</span>` : `<span class="pill ${v.running ? "run" : ""}">${t(v.running ? "running" : "stopped")}</span>`;
+    const main = v.running
+      ? `<button class="btn" data-act="stop" ${d} ${wait ? "disabled" : ""}>${t(wait ? "stopping" : "stop")}</button>
+         <button class="btn pri" data-act="open" data-target="odoo" ${d}>${t("openOdoo")}</button>`
+      : `<button class="btn pri" data-act="start" ${d} ${wait || working ? "disabled" : ""}>${t(wait ? "starting" : "start")}</button>`;
+    const off = busy || v.running ? "disabled" : "";
+    return `<div class="row"><div class="ver">${v.version}${tag}</div>
+      <div class="info"><div class="line1">${pill}${v.running ? `<button class="addr ltr" data-act="open" data-target="odoo" ${d}>${url}</button>` : ""}${checks}</div>
+        <div class="line2">${t("yourModules")} <code>${esc(v.custom)}</code></div></div>
+      <div class="acts">${main}</div>
+      <div class="sub"><button class="btn" data-act="open" data-target="addons" ${d}>${t("folder")}</button>
+        ${hasCode ? `<button class="btn" data-act="open" data-target="code" ${d}>${t("code")}</button>` : ""}
+        <button class="btn" data-act="module" ${d}>${t("newModule")}</button>
+        <span class="more-wrap"><button class="btn ghost" data-act="more" ${d}>${t("more")}</button>
+          <span class="menu ${openMenu === v.version ? "open" : ""}">
+            <button data-act="logs" ${d}>${t("logs")}</button>
+            <button data-act="check" ${d} ${busy ? "disabled" : ""}>${t("runChecks")}</button>
+            <button data-act="update" ${d} ${off}>${t("update")}</button>
+            <button class="danger" data-act="remove" ${d} ${off}>${t("remove")}</button></span></span>
+        ${v.running ? `<span class="hint">${t("firstTime")} <code>admin</code></span>` : ""}</div></div>`;
+  }).join(""));
+}
+
+function renderTools() {
+  put("tools", S.tools.map((x) => `<div class="tool">
+    <span class="mark ${x.ok ? "" : "missing"}">${x.ok ? "&#10003;" : ""}</span>
+    <span class="tool-name ltr">${esc(x.name)}</span>
+    <span class="tool-ver">${x.ok ? esc(x.version) : (x.required ? t("notInstalledTool") : t("optional"))}</span>
+    <p class="tool-why">${esc(t("why_" + x.id))}</p>${x.note ? `<p class="tool-note ltr">${esc(x.note)}</p>` : ""}</div>`).join(""));
+}
+
+function render() { renderHead(); if (view === "versions") { renderTask(); renderVersions(); } if (view === "machine") renderTools(); }
+
+async function refresh() {
+  try {
+    S = await api("/api/state");
+    if (!refresh.started) { refresh.started = true; lang = S.lang === "ar" ? "ar" : "en"; applyLang(); }
+    render();
+  } catch (e) { /* server closed */ }
+}
+
+async function act(path, body, version) {
+  if (version) { pending.add(version); renderVersions(); }
+  try { await api(path, body); } catch (e) { toast(e); }
+  if (version) pending.delete(version);
+  hiddenJob = null;
+  await refresh();
+}
+
+function openInstall(version) {
+  const v = S.versions.find((x) => x.version === version);
+  const missing = S.tools.filter((x) => x.required && !x.ok && x.id !== "python").map((x) => x.name);
+  dialogVersion = version;
+  $("installTitle").textContent = t("installTitle", { v: version }); $("installGo").textContent = t("installTitle", { v: version });
+  const li = (a, b) => `<li>${esc(a)}<small>${b}</small></li>`;
+  $("installPlan").innerHTML = li(t("plan1"), missing.length ? esc(t("plan1miss", { list: missing.join(", ") })) : esc(t("plan1ok")))
+    + li(t("plan2"), esc(t("plan2d", { u: v.db_user, v: version }))) + li(t("plan3"), esc(t("plan3d", { p: v.root })))
+    + li(t("plan4", { py: v.python }), esc(t("plan4d", { v: version }))) + li(t("plan5"), esc(t("plan5d"))) + li(t("plan6"), esc(t("plan6d")));
+  $("installDialog").showModal();
+}
+
+async function showLogs(version) {
+  $("logTitle").textContent = t("logTitle", { v: version });
+  const load = async () => {
+    try {
+      const r = await api(`/api/log?version=${version}`), box = $("logBody");
+      const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+      box.textContent = r.lines.length ? r.lines.join("\n") : t("noLog");
+      if (stick) box.scrollTop = box.scrollHeight;
+    } catch (e) { /* ignore */ }
+  };
+  $("logBody").textContent = ""; $("logDialog").showModal();
+  await load(); $("logBody").scrollTop = $("logBody").scrollHeight;
+  clearInterval(logTimer); logTimer = setInterval(load, 2000);
+}
+$("logDialog").addEventListener("close", () => clearInterval(logTimer));
+
+document.addEventListener("click", async (ev) => {
+  if (ev.target.closest("[data-close]")) return ev.target.closest("dialog").close();
+  const nav = ev.target.closest("[data-view]");
+  if (nav) return setView(nav.dataset.view);
+  const el = ev.target.closest("[data-act]");
+  if (openMenu && (!el || el.dataset.act !== "more")) { openMenu = null; if (S) renderVersions(); }
+  if (!el || el.disabled) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  if (a === "lang") { lang = lang === "ar" ? "en" : "ar"; applyLang(); try { await api("/api/settings", { lang }); } catch (e) { /* demo */ } }
+  else if (a === "more") { openMenu = openMenu === v ? null : v; renderVersions(); }
+  else if (a === "install") openInstall(v);
+  else if (a === "start") act("/api/start", { version: v }, v);
+  else if (a === "stop") act("/api/stop", { version: v }, v);
+  else if (a === "update") act("/api/update", { version: v });
+  else if (a === "check") act("/api/check", { version: v });
+  else if (a === "open") act("/api/open", { version: v, target: el.dataset.target });
+  else if (a === "logs") showLogs(v);
+  else if (a === "recheck") act("/api/recheck", {});
+  else if (a === "toggle-log") { showLog = !showLog; renderTask(); if ($("jobLog")) $("jobLog").scrollTop = $("jobLog").scrollHeight; }
+  else if (a === "hide-job") { hiddenJob = S.job.seq; renderTask(); }
+  else if (a === "toast-close") $("toast").classList.remove("show");
+  else if (a === "report") { try { const r = await api("/api/report", {}); toast({ error: t("reportSaved"), hint: r.path }); } catch (e) { toast(e); } }
+  else if (a === "checks") {
+    const c = S.versions.find((x) => x.version === v).checks;
+    $("checksTitle").textContent = t("checksTitle", { v }); $("checksWhen").textContent = t("checksWhen", { at: c.at });
+    $("checksList").innerHTML = c.items.map((i) => `<li>
+      <span class="mark ${i.ok === false ? "fail" : i.ok === null ? "note" : ""}">${i.ok === false ? "!" : i.ok === null ? "i" : "&#10003;"}</span>
+      <strong>${esc(lang === "ar" ? (CHECKS_AR[i.name] || i.name) : i.name)}</strong><small>${esc(i.detail)}</small></li>`).join("");
+    $("checksDialog").showModal();
+  } else if (a === "module") {
+    dialogVersion = v; $("moduleWhere").innerHTML = esc(t("createdIn", { p: "\u0001" })).replace("\u0001", `<code>${esc(S.versions.find((x) => x.version === v).custom)}</code>`);
+    $("moduleName").value = ""; $("moduleError").textContent = ""; $("moduleDialog").showModal();
+  } else if (a === "remove") {
+    dialogVersion = v; $("removeTitle").textContent = t("removeTitle", { v }); $("removeGo").textContent = t("removeGo", { v }); $("removeDialog").showModal();
+  }
+});
+
+$("installGo").onclick = () => { $("installDialog").close(); showLog = false; act("/api/install", { version: dialogVersion, rtl: $("installRtl").checked }); };
+$("removeGo").onclick = () => { $("removeDialog").close(); act("/api/remove", { version: dialogVersion }); };
+$("moduleGo").onclick = async () => {
+  try { await api("/api/scaffold", { version: dialogVersion, name: $("moduleName").value.trim() }); $("moduleDialog").close(); }
+  catch (e) { $("moduleError").textContent = e.error + (e.hint ? "\n" + e.hint : ""); }
+};
+$("moduleName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("moduleGo").click(); });
+$("settingsGo").onclick = async () => {
+  const body = { workspace: $("setWorkspace").value.trim() };
+  if ($("setPg").value) body.pg_password = $("setPg").value;
+  try { await api("/api/settings", body); $("settingsError").textContent = ""; toast({ error: t("saved"), hint: "" }); refresh(); }
+  catch (e) { $("settingsError").textContent = e.error + (e.hint ? "\n" + e.hint : ""); }
+};
+
+window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye", TOKEN); } catch (e) { /* closing anyway */ } });
+try { window.resizeTo(1200, 820); } catch (e) { /* not an app window */ }
+applyLang();
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

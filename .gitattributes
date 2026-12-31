@@ -1,0 +1,9 @@
+# Windows launch files keep their exact bytes (CRLF, BOM)
+*.bat -text
+*.ps1 -text
+*.vbs -text
+*.nsi -text
+*.ico binary
+*.png binary
+*.sh text eol=lf
+*.command text eol=lf

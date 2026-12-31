@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل Odojo</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --surface: #fff; --ink: #172624; --muted: #5C6B68; --line: #D7DEDC; --trail: #0E6B5C;
+  --sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15.5px/1.8 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 30px; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 44px 0 10px; padding-top: 18px; border-top: 2px solid var(--trail); }
+h3 { font-size: 16px; margin: 22px 0 6px; }
+p { margin: 0 0 12px; }
+.lead { color: var(--muted); font-size: 16px; }
+code, pre { font-family: var(--mono); font-size: 13px; direction: ltr; unicode-bidi: isolate; }
+code { background: #E4EAE8; padding: 1px 5px; border-radius: 4px; }
+pre { background: #13211F; color: #CFE0DC; padding: 12px 14px; border-radius: 6px; overflow: auto; margin: 0 0 14px; text-align: left; line-height: 1.6; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 16px; background: var(--surface); }
+th, td { text-align: start; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: #E9EEEC; }
+ol, ul { padding-inline-start: 22px; margin: 0 0 14px; }
+li { margin-bottom: 6px; }
+nav { background: #F1F4F3; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 22px 0; }
+nav a { color: var(--trail); display: block; padding: 2px 0; }
+.note { background: #FBF0D9; border: 1px solid #EBD49C; border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>دليل Odojo</h1>
+<p class="lead">لمن يجهّز Odoo على جهازه لأول مرة. يشرح ما الذي ثبّته Odojo، ولماذا يحتاج Odoo كل جزء، وكيف تصل من مجلد
+فارغ إلى أول موديول تكتبه. أسماء الأزرار والأوامر مكتوبة كما تظهر على الشاشة.</p>
+
+<nav>
+  <a href="#start">1. تشغيل Odojo</a>
+  <a href="#installed">2. ما الذي يُثبَّت، ولماذا</a>
+  <a href="#folders">3. أين يوجد كل شيء</a>
+  <a href="#first-run">4. أول تشغيل: إنشاء قاعدة بيانات</a>
+  <a href="#first-module">5. اكتب أول موديول</a>
+  <a href="#terminal">6. شغّل Odoo بنفسك من الـ terminal</a>
+  <a href="#versions">7. أكثر من إصدار جنبًا إلى جنب</a>
+  <a href="#problems">8. عند حدوث مشكلة</a>
+  <a href="#changes">9. ما الذي يغيّره Odojo على جهازك</a>
+</nav>
+
+<h2 id="start">1. تشغيل Odojo</h2>
+<table>
+  <tr><th>Windows 10 أو 11</th><td>شغّل <code>Odojo-Setup.exe</code> مرة واحدة، ثم افتح <strong>Odojo</strong> من قائمة Start أو من اختصار سطح المكتب.</td></tr>
+  <tr><th>Ubuntu أو Debian</th><td>افتح terminal داخل مجلد Odojo ونفّذ <code>bash install-linux.sh</code> مرة واحدة، فيظهر Odojo في قائمة التطبيقات.</td></tr>
+</table>
+<p>يفتح Odojo في نافذة خاصة به. اختر إصدارًا واضغط «تثبيت». إغلاق النافذة يغلق Odojo، أما خوادم Odoo التي شغّلتها
+فتبقى تعمل حتى توقفها.</p>
+
+<h2 id="installed">2. ما الذي يُثبَّت، ولماذا</h2>
+<p>Odoo ليس برنامجًا واحدًا. هو تطبيق Python يتصل بقاعدة بيانات ويستدعي بعض الأدوات المساعدة. لكي يعمل تحتاج كل هذه الأجزاء:</p>
+<table>
+  <tr><th>الجزء</th><th>دوره مع Odoo</th><th>كيف يثبّته Odojo</th></tr>
+  <tr><td>Git</td><td>ينزّل الكود المصدري لـ Odoo، فرع لكل إصدار (<code>18.0</code>، <code>19.0</code>). وستستخدمه أيضًا لموديولاتك.</td><td>Windows: عبر winget. Linux: عبر apt.</td></tr>
+  <tr><td>PostgreSQL</td><td>خادم قواعد البيانات. كل قاعدة بيانات في Odoo هي قاعدة بيانات PostgreSQL.</td><td>Windows: PostgreSQL 16 عبر winget. إذا وُجدت نسخة قديمة لا يمكن استخدامها، يضيف Odojo نسخة خاصة به على المنفذ 5433. Linux: عبر apt.</td></tr>
+  <tr><td>Python 3.12</td><td>اللغة التي كُتب بها Odoo. ينشئ Odojo بيئة افتراضية لكل إصدار، فلا تختلط حزم Odoo 17 بحزم Odoo 20.</td><td>أداة uv تنزّل Python وتبني البيئة.</td></tr>
+  <tr><td>حزم Python</td><td>المكتبات المذكورة في ملف <code>requirements.txt</code> الخاص بـ Odoo: مشغّل PostgreSQL، خادم الويب، مكتبات PDF و Excel وغيرها.</td><td>تثبّتها uv داخل بيئة الإصدار.</td></tr>
+  <tr><td>wkhtmltopdf 0.12.6</td><td>يحوّل HTML إلى PDF. كل تقرير مطبوع (فاتورة، عرض سعر، إذن تسليم) يمرّ من خلاله.</td><td>Windows: عبر winget. Linux: النسخة الرسمية ذات patched Qt التي ينصح بها Odoo.</td></tr>
+  <tr><td>Node.js و rtlcss</td><td>يعكس ملفات التنسيق للغات التي تُكتب من اليمين إلى اليسار. ضروري للعربية، واختياري لغيرها.</td><td>فقط إذا أبقيت خيار «دعم العربية» مفعّلًا.</td></tr>
+  <tr><td>مكتبات البناء (Linux فقط)</td><td>ملفات C تُستخدم أثناء تثبيت بعض حزم Python.</td><td>عبر apt.</td></tr>
+</table>
+<p>صفحة «هذا الجهاز» في Odojo تعرض الموجود من هذه الأدوات على جهازك وإصداراتها. يدعم Odojo إصدارات Odoo 17.0 و 18.0 و 19.0 و 20.0.</p>
+
+<h3>ماذا يحتاج كل إصدار</h3>
+<table>
+  <tr><th>Odoo</th><th>Python المستخدم</th><th>PostgreSQL</th><th>المنفذ</th><th>مستخدم قاعدة البيانات</th></tr>
+  <tr><td>20.0</td><td>3.12</td><td>16 أو أحدث</td><td>8020</td><td>odoo20</td></tr>
+  <tr><td>19.0</td><td>3.12</td><td>13 أو أحدث</td><td>8019</td><td>odoo19</td></tr>
+  <tr><td>18.0</td><td>3.12</td><td>12 أو أحدث</td><td>8018</td><td>odoo18</td></tr>
+  <tr><td>17.0</td><td>3.12</td><td>12 أو أحدث</td><td>8017</td><td>odoo17</td></tr>
+</table>
+<p>كل الإصدارات تحتاج أيضًا wkhtmltopdf 0.12.2 أو أحدث. هذه الحدود مأخوذة من الكود المصدري لكل إصدار، ويعيد Odojo قراءتها
+بعد التنزيل ويقارنها بجهازك.</p>
+
+<h3>Odojo يختبر كل خطوة</h3>
+<p>لا تُعتبر أي خطوة ناجحة قبل فحصها. بعد التثبيت يجري Odojo اختبارًا حقيقيًا على الإصدار ويسجّل النتيجة في «الفحوصات» على بطاقة الإصدار:</p>
+<ul>
+  <li>كل أداة نظام تعمل، و wkhtmltopdf يحوّل صفحة تجريبية إلى PDF،</li>
+  <li>مستخدم قاعدة البيانات يسجّل الدخول ويستطيع إنشاء قواعد بيانات،</li>
+  <li>كل حزمة في <code>requirements.txt</code> مثبّتة بالإصدار الذي يحدده Odoo وبلا تعارض،</li>
+  <li>Odoo ينشئ قاعدة بيانات مؤقتة، يجد موديولًا من مجلد <code>custom-addons</code>، يطبع تقرير PDF، ويعرض صفحة الدخول بتنسيقاتها،</li>
+  <li>ثم تُحذف قاعدة البيانات المؤقتة.</li>
+</ul>
+<p>اضغط «المزيد» ثم «تشغيل الفحوصات» متى شعرت أن شيئًا لا يعمل. إذا فشل سطر، اضغط «تثبيت» مرة أخرى: يصلح Odojo الناقص ويترك الباقي كما هو.</p>
+
+<h2 id="folders">3. أين يوجد كل شيء</h2>
+<p>مجلد العمل هو <code>C:\odoo-dev</code> على Windows و <code>~/odoo-dev</code> على Linux. لكل إصدار مجلد خاص:</p>
+<pre><code>odoo-dev/
+  18.0/
+    odoo/            Odoo source code. Read it, search it, do not edit it.
+    venv/            The Python environment for this version.
+    custom-addons/   Your modules go here. This is where you work.
+      devkit_hello/  Smallest possible module, as an example.
+    odoo.conf        Settings Odoo reads at start: port, database user, addons path.
+    data/            Uploaded files and sessions (the "filestore").
+    logs/odoo.log    What Odoo printed when Odojo started it.
+    .vscode/         Ready debug setup for VS Code.</code></pre>
+<p>أهم سطر في <code>odoo.conf</code> هو <code>addons_path</code>: قائمة المجلدات التي يبحث فيها Odoo عن الموديولات. يضع Odojo فيه
+مجلد <code>addons</code> الخاص بـ Odoo ومجلد <code>custom-addons</code> الخاص بك، فيظهر أي موديول تنشئه هناك داخل Odoo.</p>
+<p>إصدارا Odoo 19 و 20 يتجاهلان أي مجلد addons لا يحتوي موديولًا. لهذا يضع Odojo الموديول الصغير <code>devkit_hello</code> هناك.
+احذفه عندما يصبح لديك موديول خاص بك.</p>
+
+<h2 id="first-run">4. أول تشغيل: إنشاء قاعدة بيانات</h2>
+<ol>
+  <li>اضغط <strong>تشغيل</strong> على الإصدار، ثم <strong>فتح Odoo</strong>.</li>
+  <li>تظهر شاشة إنشاء قاعدة البيانات. املأها هكذا:
+    <ul>
+      <li>Master Password: <code>admin</code></li>
+      <li>Database Name: اسم مثل <code>dev18</code></li>
+      <li>Email و Password: بيانات دخولك لهذه القاعدة. <code>admin</code> و <code>admin</code> كافيتان على جهازك.</li>
+      <li>فعّل <strong>Demo data</strong>: بيانات تجريبية من عملاء ومنتجات تسهّل التعلّم كثيرًا.</li>
+    </ul></li>
+  <li>انتظر نحو دقيقة، ثم يدخلك Odoo تلقائيًا.</li>
+</ol>
+
+<h2 id="first-module">5. اكتب أول موديول</h2>
+<ol>
+  <li>في Odojo اضغط <strong>موديول جديد</strong> واكتب اسمًا تقنيًا مثل <code>library_books</code>. ينشئ أمر <code>scaffold</code> في Odoo الملفات الأولية ويُفتح المجلد.</li>
+  <li>اضغط <strong>فتح في VS Code</strong> (يظهر الزر إذا كان VS Code مثبّتًا). يفتح مجلد الإصدار كله، فتقرأ كود Odoo بجانب كودك.</li>
+  <li>افتح <code>custom-addons/library_books/__manifest__.py</code>. هذا الملف يصف الموديول: اسمه، ما يعتمد عليه، وملفات البيانات التي يحمّلها.</li>
+  <li>في Odoo فعّل وضع المطوّر: أضف <code>?debug=1</code> إلى العنوان، مثل <code>http://localhost:8018/odoo?debug=1</code> (وفي Odoo 17 استخدم <code>/web?debug=1</code>).</li>
+  <li>افتح Apps، اضغط <strong>Update Apps List</strong>، ابحث عن الموديول واضغط Activate.</li>
+</ol>
+<h3>لترى تعديلاتك</h3>
+<table>
+  <tr><th>عدّلت</th><th>ماذا تفعل</th></tr>
+  <tr><td>كود Python</td><td>أعد تشغيل Odoo (إيقاف ثم تشغيل).</td></tr>
+  <tr><td>Models أو fields أو XML views أو ملفات security</td><td>أعد التشغيل ثم حدّث الموديول: Apps ثم الموديول ثم Upgrade. ومن الـ terminal أضف <code>-u library_books</code>.</td></tr>
+  <tr><td>مجلد موديول جديد</td><td>Apps ثم Update Apps List.</td></tr>
+</table>
+<p>في VS Code اضغط <strong>F5</strong> لتشغيل Odoo مع الـ debugger. هذا الإعداد يستخدم <code>--dev=xml,reload</code>، فيعيد تشغيل Odoo عند حفظ
+ملف Python ويحمّل الـ XML views دون Upgrade. أوقف الإصدار في Odojo أولًا، لأن خادمين لا يتشاركان منفذًا واحدًا.</p>
+
+<h2 id="terminal">6. شغّل Odoo بنفسك من الـ terminal</h2>
+<p>زر «تشغيل» في Odojo ينفّذ أمرًا واحدًا. تعلّمه، فستكتبه في كل مشروع:</p>
+<p>Windows (PowerShell):</p>
+<pre><code>cd C:\odoo-dev\18.0\odoo
+..\venv\Scripts\python.exe odoo-bin -c ..\odoo.conf -d dev18 -u library_books --dev=xml,reload</code></pre>
+<p>Linux:</p>
+<pre><code>cd ~/odoo-dev/18.0/odoo
+../venv/bin/python odoo-bin -c ../odoo.conf -d dev18 -u library_books --dev=xml,reload</code></pre>
+<table>
+  <tr><th>الجزء</th><th>معناه</th></tr>
+  <tr><td><code>venv/.../python</code></td><td>استخدم Python الخاص بهذا الإصدار، لا Python النظام.</td></tr>
+  <tr><td><code>-c odoo.conf</code></td><td>اقرأ الإعدادات من هذا الملف.</td></tr>
+  <tr><td><code>-d dev18</code></td><td>اعمل على هذه القاعدة.</td></tr>
+  <tr><td><code>-u library_books</code></td><td>حدّث هذا الموديول عند البدء. استخدم <code>-i</code> لتثبيته أول مرة.</td></tr>
+  <tr><td><code>--dev=xml,reload</code></td><td>تسهيلات للمطوّر: إعادة تشغيل تلقائية وتحميل XML مباشرة.</td></tr>
+</table>
+
+<h2 id="versions">7. أكثر من إصدار جنبًا إلى جنب</h2>
+<p>ثبّت ما تحتاجه من إصدارات. لا تتعارض لأن لكل إصدار:</p>
+<ul>
+  <li>مجلده وبيئة Python الخاصة به،</li>
+  <li>منفذه (من 8017 إلى 8020)، فتعمل كلها معًا،</li>
+  <li>مستخدم PostgreSQL خاص به. Odoo يعرض فقط قواعد البيانات التي يملكها مستخدمه، فلا يحاول Odoo 18 فتح قاعدة Odoo 20.</li>
+</ul>
+<p><strong>تحديث</strong> يجلب آخر إصلاحات الإصدار ويحدّث حزم Python ويعيد الاختبارات، ويرفض العمل إذا عدّلت ملفات داخل <code>odoo/</code> حتى لا يُمحى شيء.
+<strong>إزالة</strong> تحذف <code>odoo/</code> و <code>venv/</code> فقط، ويبقى <code>custom-addons</code> و <code>odoo.conf</code> وقواعد بياناتك.</p>
+
+<h2 id="problems">8. عند حدوث مشكلة</h2>
+<p>يسمّي Odojo الخطوة التي فشلت ويعرض مخرجات الأداة نفسها. اقرأ آخر سطور التفاصيل أولًا. كل خطوة يمكن إعادتها: اضغط «تثبيت»
+مرة أخرى ويتخطى Odojo ما اكتمل.</p>
+<p>ما زالت المشكلة؟ اضغط <strong>حفظ تقرير</strong>. يكتب Odojo الملف <code>devkit-report.txt</code> في مجلد العمل، وفيه أدواتك ونتائج الفحوصات
+والسجل كاملًا. أرسل هذا الملف وحده إلى مشرفك. لا يحتوي كلمات مرور.</p>
+<table>
+  <tr><th>ما تراه</th><th>السبب المرجّح والحل</th></tr>
+  <tr><td>Windows: «The PostgreSQL already on this computer cannot be used»</td><td>ليس خطأ. نسخة PostgreSQL القديمة كلمة مرورها غير معروفة أو إصدارها قديم، فيثبّت Odojo نسخة 16 خاصة به على المنفذ 5433 ويترك القديمة كما هي.</td></tr>
+  <tr><td>Linux: Odoo needs PostgreSQL 16 or newer</td><td>يخص Odoo 20 فقط. حدّث PostgreSQL أو ثبّت Odoo 19 أو أقدم.</td></tr>
+  <tr><td>التنزيل يتوقف عند «Receiving objects»</td><td>انقطع الاتصال. اضغط «تثبيت» مرة أخرى، ويبدأ التنزيل من جديد بشكل سليم.</td></tr>
+  <tr><td>فشل سطر في الفحوصات</td><td>اقرأ السطر، فهو يسمّي المشكلة. اضغط «تثبيت» مرة أخرى للإصلاح.</td></tr>
+  <tr><td>PostgreSQL is not running</td><td>Windows: افتح Services وشغّل خدمة postgresql. Linux: <code>sudo systemctl start postgresql</code>. أو اضغط «تثبيت» مرة أخرى.</td></tr>
+  <tr><td>Port 8018 is already in use</td><td>الإصدار يعمل بالفعل، ربما من VS Code أو terminal. أوقفه هناك.</td></tr>
+  <tr><td>Odoo stopped right after starting</td><td>افتح «السجل». الـ traceback يشير غالبًا إلى خطأ syntax في موديولك أو مسار خاطئ في <code>odoo.conf</code>.</td></tr>
+  <tr><td>Linux: «System packages need administrator rights»</td><td>انسخ أمر <code>sudo bash ...</code> الذي يعرضه Odojo إلى terminal، ثم اضغط «تثبيت» مرة أخرى.</td></tr>
+</table>
+
+<h2 id="changes">9. ما الذي يغيّره Odojo على جهازك</h2>
+<ul>
+  <li>يثبّت أدوات النظام المذكورة في القسم 2، والناقص منها فقط. على Windows يوافق على اتفاقيات حزم winget نيابةً عنك، ويطلب Windows إذنك لكل مثبِّت.</li>
+  <li>ينشئ مستخدم PostgreSQL لكل إصدار (<code>odoo18</code> وهكذا) بكلمة المرور <code>odoo</code>.</li>
+  <li>على Linux يعطي حسابك دورًا في PostgreSQL يستطيع إنشاء قواعد بيانات ومستخدمين. الأوامر المنفَّذة محفوظة في <code>~/.odoo-devkit/system-setup.sh</code>.</li>
+  <li>يكتب داخل مجلد العمل ومجلد <code>.odoo-devkit</code> في مجلدك الشخصي فقط.</li>
+</ul>
+<div class="note"><strong>للتطوير فقط.</strong> كلمات المرور هنا (<code>odoo</code>، <code>admin</code>، <code>postgres</code>) بسيطة عمدًا لجهاز تستخدمه وحدك.
+لا تنشر خادمًا بها أبدًا.</div>
+<p>Odojo أداة مجتمعية من تطوير <span dir="ltr">Ebrahiem Abdellatef</span>، وليست من إنتاج Odoo S.A. ولا برعايتها.</p>
+</main>
+</body>
+</html>

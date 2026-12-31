@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odojo guide</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #F1F4F3; --surface: #fff; --ink: #172624; --muted: #5C6B68; --line: #D7DEDC; --trail: #0E6B5C;
+  --sans: "Segoe UI Variable Text", "Segoe UI", Ubuntu, Cantarell, "Noto Sans", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.6 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 30px; letter-spacing: -0.015em; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 44px 0 10px; padding-top: 18px; border-top: 2px solid var(--trail); }
+h3 { font-size: 16px; margin: 22px 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 16px; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+code { background: #E4EAE8; padding: 1px 5px; border-radius: 4px; }
+pre { background: #13211F; color: #CFE0DC; padding: 12px 14px; border-radius: 6px; overflow: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 16px; background: var(--surface); }
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: #E9EEEC; }
+ol, ul { padding-left: 22px; margin: 0 0 14px; }
+li { margin-bottom: 6px; }
+nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 22px 0; }
+nav a { color: var(--trail); display: block; padding: 2px 0; }
+.note { background: #FBF0D9; border: 1px solid #EBD49C; border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Odojo guide</h1>
+<p class="lead">For developers setting up Odoo for the first time. It explains what Odojo put on your computer,
+why Odoo needs each piece, and how to get from an empty folder to your first module.</p>
+
+<nav>
+  <a href="#start">1. Start Odojo</a>
+  <a href="#installed">2. What gets installed, and why</a>
+  <a href="#folders">3. Where everything lives</a>
+  <a href="#first-run">4. First run: create a database</a>
+  <a href="#first-module">5. Write your first module</a>
+  <a href="#terminal">6. Run Odoo yourself from a terminal</a>
+  <a href="#versions">7. Several versions side by side</a>
+  <a href="#problems">8. When something fails</a>
+  <a href="#changes">9. What Odojo changes on your computer</a>
+</nav>
+
+<h2 id="start">1. Start Odojo</h2>
+<table>
+  <tr><th>Windows 10 or 11</th><td>Run <code>Odojo-Setup.exe</code> once, then open <strong>Odojo</strong> from the Start menu or the desktop shortcut.</td></tr>
+  <tr><th>Ubuntu or Debian</th><td>Open a terminal in the Odojo folder and run <code>bash install-linux.sh</code> once. Odojo then appears in your applications menu.</td></tr>
+</table>
+<p>Odojo opens in its own window. Pick a version and click Install. Closing the window closes Odojo; Odoo
+servers you started keep running until you stop them.</p>
+
+<h2 id="installed">2. What gets installed, and why</h2>
+<p>Odoo is not one program. It is a Python application that talks to a database and calls a few helper tools.
+A working setup needs all of these:</p>
+<table>
+  <tr><th>Piece</th><th>What it does for Odoo</th><th>How Odojo installs it</th></tr>
+  <tr><td>Git</td><td>Downloads the Odoo source code, one branch per version (<code>18.0</code>, <code>19.0</code>). You will also use it for your own modules.</td><td>Windows: winget. Linux: apt.</td></tr>
+  <tr><td>PostgreSQL</td><td>The database server. Each Odoo database (your company data, your test data) is a PostgreSQL database.</td><td>Windows: PostgreSQL 16 through winget. If an older PostgreSQL is already there and cannot be used, Odojo adds its own on port 5433. Linux: apt.</td></tr>
+  <tr><td>Python 3.12</td><td>Odoo's language. Odojo creates one virtual environment per Odoo version, so the packages of Odoo 17 never mix with those of Odoo 20.</td><td>uv downloads Python and builds the environment.</td></tr>
+  <tr><td>Python packages</td><td>The libraries listed in Odoo's own <code>requirements.txt</code>: the PostgreSQL driver, the web server, PDF and Excel libraries and more.</td><td>uv installs them into that version's environment.</td></tr>
+  <tr><td>wkhtmltopdf 0.12.6</td><td>Converts HTML to PDF. Every printed report (invoice, quotation, delivery slip) goes through it.</td><td>Windows: winget. Linux: the official build with patched Qt, which Odoo recommends.</td></tr>
+  <tr><td>Node.js and rtlcss</td><td>Flips Odoo's stylesheets for right-to-left languages. Needed for Arabic. Optional otherwise.</td><td>Only when you keep "Arabic support" ticked.</td></tr>
+  <tr><td>Build libraries (Linux only)</td><td>C headers used while installing a few Python packages.</td><td>apt.</td></tr>
+</table>
+<p>The left side of the Odojo window shows which of these are already on your machine and their versions.
+Odojo supports Odoo 17.0, 18.0, 19.0 and 20.0.</p>
+
+<h3>Which Odoo needs what</h3>
+<table>
+  <tr><th>Odoo</th><th>Python used</th><th>PostgreSQL</th><th>Port</th><th>Database user</th></tr>
+  <tr><td>20.0</td><td>3.12</td><td>16 or newer</td><td>8020</td><td>odoo20</td></tr>
+  <tr><td>19.0</td><td>3.12</td><td>13 or newer</td><td>8019</td><td>odoo19</td></tr>
+  <tr><td>18.0</td><td>3.12</td><td>12 or newer</td><td>8018</td><td>odoo18</td></tr>
+  <tr><td>17.0</td><td>3.12</td><td>12 or newer</td><td>8017</td><td>odoo17</td></tr>
+</table>
+<p>Every version also needs wkhtmltopdf 0.12.2 or newer. These limits come from each version's own source code.
+After the download, Odojo reads them again from the source and compares them with your machine.</p>
+
+<h3>Odojo tests each step</h3>
+<p>No step is trusted until it is checked. After installing, Odojo runs a real test on that version and records
+the result under <strong>Health check</strong> on the version card:</p>
+<ul>
+  <li>each system tool runs, and wkhtmltopdf converts a test page to PDF,</li>
+  <li>Odoo's database user logs in and may create databases,</li>
+  <li>every package in <code>requirements.txt</code> is installed at Odoo's version, with no conflicts,</li>
+  <li>Odoo creates a throwaway database, finds a module from your <code>custom-addons</code> folder, prints a
+    PDF report and serves the login page with compiled styles,</li>
+  <li>the throwaway database is deleted again.</li>
+</ul>
+<p>Click <strong>Run checks</strong> any time something feels wrong. If a line fails, click
+<strong>Install</strong> again: Odojo repairs what is missing and leaves the rest alone.</p>
+
+<h2 id="folders">3. Where everything lives</h2>
+<p>The workspace is <code>C:\odoo-dev</code> on Windows and <code>~/odoo-dev</code> on Linux. Each version has its own folder:</p>
+<pre><code>odoo-dev/
+  18.0/
+    odoo/            Odoo's source code. Read it, search it, do not edit it.
+    venv/            The Python environment for this version.
+    custom-addons/   Your modules go here. This is where you work.
+      devkit_hello/  Smallest possible module, as an example.
+    odoo.conf        Settings Odoo reads at start: port, database user, addons path.
+    data/            Uploaded files and sessions (the "filestore").
+    logs/odoo.log    What Odoo printed when Odojo started it.
+    .vscode/         Ready debug setup for VS Code.</code></pre>
+<p>The one line that matters most in <code>odoo.conf</code> is <code>addons_path</code>. It lists the folders Odoo
+scans for modules. Odojo puts Odoo's own <code>addons</code> folder and your <code>custom-addons</code> folder in
+it, so a module you create there shows up in Odoo.</p>
+<p>Odoo 19 and 20 ignore an addons folder that contains no module. That is why Odojo puts the tiny example
+module <code>devkit_hello</code> there. Delete it once you have a module of your own.</p>
+
+<h2 id="first-run">4. First run: create a database</h2>
+<ol>
+  <li>Click <strong>Start</strong> on your version, then <strong>Open Odoo</strong>.</li>
+  <li>Odoo shows the "create database" screen. Fill it in:
+    <ul>
+      <li>Master Password: <code>admin</code></li>
+      <li>Database Name: something like <code>dev18</code></li>
+      <li>Email and Password: your login for this database. <code>admin</code> and <code>admin</code> are fine locally.</li>
+      <li>Tick <strong>Demo data</strong>. Sample customers and products make learning much easier.</li>
+    </ul></li>
+  <li>Wait about a minute. Odoo logs you in.</li>
+</ol>
+
+<h2 id="first-module">5. Write your first module</h2>
+<ol>
+  <li>In Odojo, click <strong>New module</strong> and type a technical name such as <code>library_books</code>.
+    Odoo's <code>scaffold</code> command creates the starter files and the folder opens.</li>
+  <li>Click <strong>Open in VS Code</strong> (the button appears once VS Code is installed). It opens the whole version folder, so you can read Odoo's source
+    next to your own code.</li>
+  <li>Open <code>custom-addons/library_books/__manifest__.py</code>. This file describes your module: name,
+    dependencies, and which data files to load.</li>
+  <li>In Odoo, turn on developer mode: add <code>?debug=1</code> to the address, for example
+    <code>http://localhost:8018/odoo?debug=1</code>
+    (on Odoo 17 use <code>/web?debug=1</code>).</li>
+  <li>Go to Apps, click <strong>Update Apps List</strong>, search for your module and click Activate.</li>
+</ol>
+<h3>See your changes</h3>
+<table>
+  <tr><th>You changed</th><th>What to do</th></tr>
+  <tr><td>Python code</td><td>Restart Odoo (Stop, then Start).</td></tr>
+  <tr><td>Models, fields, XML views, security files</td><td>Restart, then upgrade the module: Apps, your module, Upgrade. From a terminal, add <code>-u library_books</code>.</td></tr>
+  <tr><td>A new module folder</td><td>Apps, Update Apps List.</td></tr>
+</table>
+<p>In VS Code, press <strong>F5</strong> to start Odoo with the debugger. That setup uses
+<code>--dev=xml,reload</code>, which restarts Odoo when you save a Python file and reloads XML views without an
+upgrade. Stop the version in Odojo first, because two servers cannot share one port.</p>
+
+<h2 id="terminal">6. Run Odoo yourself from a terminal</h2>
+<p>Odojo's Start button runs one command. Learn it, because you will type it on every project:</p>
+<p>Windows (PowerShell):</p>
+<pre><code>cd C:\odoo-dev\18.0\odoo
+..\venv\Scripts\python.exe odoo-bin -c ..\odoo.conf -d dev18 -u library_books --dev=xml,reload</code></pre>
+<p>Linux:</p>
+<pre><code>cd ~/odoo-dev/18.0/odoo
+../venv/bin/python odoo-bin -c ../odoo.conf -d dev18 -u library_books --dev=xml,reload</code></pre>
+<table>
+  <tr><th>Part</th><th>Meaning</th></tr>
+  <tr><td><code>venv/.../python</code></td><td>Use this version's Python, not the system one.</td></tr>
+  <tr><td><code>-c odoo.conf</code></td><td>Read settings from this file.</td></tr>
+  <tr><td><code>-d dev18</code></td><td>Work on this database.</td></tr>
+  <tr><td><code>-u library_books</code></td><td>Upgrade this module at start. Use <code>-i</code> to install it the first time.</td></tr>
+  <tr><td><code>--dev=xml,reload</code></td><td>Developer conveniences: auto-restart and live XML.</td></tr>
+</table>
+
+<h2 id="versions">7. Several versions side by side</h2>
+<p>Install as many versions as you need. They do not interfere because each one has:</p>
+<ul>
+  <li>its own folder and Python environment,</li>
+  <li>its own port (8017 to 8020), so all of them can run at once,</li>
+  <li>its own PostgreSQL user. Odoo only lists databases owned by its user, so Odoo 18 never tries to open an
+    Odoo 20 database.</li>
+</ul>
+<p><strong>Update</strong> fetches the latest bug fixes for that version, refreshes its Python packages and
+runs the tests again. It refuses to run if you edited files inside <code>odoo/</code>, so nothing is overwritten.
+<strong>Remove</strong> deletes <code>odoo/</code> and <code>venv/</code> only. Your <code>custom-addons</code>,
+<code>odoo.conf</code> and databases stay.</p>
+
+<h2 id="problems">8. When something fails</h2>
+<p>Odojo names the step that failed and shows the tool's own output. Read the last lines of the log first. Every
+step can be run again: click Install again and Odojo skips what is already done.</p>
+<p>Still stuck? Click <strong>Save report</strong>. Odojo writes <code>devkit-report.txt</code> into the workspace
+folder with your tools, the check results and the full log. Send that one file to your mentor. It contains no
+passwords.</p>
+<table>
+  <tr><th>What you see</th><th>Likely cause and fix</th></tr>
+  <tr><td>Windows: "The PostgreSQL already on this computer cannot be used"</td><td>Not an error. Your old PostgreSQL has an unknown password or is too old, so Odojo installs its own PostgreSQL 16 on port 5433 and leaves the old one alone.</td></tr>
+  <tr><td>Linux: Odoo needs PostgreSQL 16 or newer</td><td>Odoo 20 only. Upgrade PostgreSQL, or install Odoo 19 or older.</td></tr>
+  <tr><td>The download stops at "Receiving objects"</td><td>Connection dropped. Click Install again. The download restarts cleanly.</td></tr>
+  <tr><td>A Health check line failed</td><td>Read the line: it names the problem. Click Install again to repair it.</td></tr>
+  <tr><td>PostgreSQL is not running</td><td>Windows: open Services and start <code>postgresql-x64-16</code>. Linux: <code>sudo systemctl start postgresql</code>. Or click Install again.</td></tr>
+  <tr><td>Port 8018 is already in use</td><td>That version is already running, maybe from VS Code or a terminal. Stop it there.</td></tr>
+  <tr><td>Odoo stopped right after starting</td><td>Open Logs. A Python traceback usually points to a syntax error in your module or a wrong path in <code>odoo.conf</code>.</td></tr>
+  <tr><td>Printing a PDF fails</td><td>wkhtmltopdf is missing. Click "Check again", then Install to add it.</td></tr>
+  <tr><td>Arabic layout looks broken</td><td>rtlcss is missing. Run Install again with "Arabic support" ticked.</td></tr>
+  <tr><td>Linux: "System packages need administrator rights"</td><td>Copy the <code>sudo bash ...</code> command Odojo shows into a terminal, then click Install again.</td></tr>
+  <tr><td>Windows: a package "had to be compiled"</td><td>Rare. Install Microsoft C++ Build Tools with the command shown, then Install again.</td></tr>
+</table>
+
+<h2 id="changes">9. What Odojo changes on your computer</h2>
+<ul>
+  <li>Installs the system tools from section 2, and only the ones that are missing. On Windows it accepts the
+    winget package agreements for you, and Windows asks your permission for each installer.</li>
+  <li>Creates one PostgreSQL user per Odoo version (<code>odoo18</code> and so on) with the password <code>odoo</code>.</li>
+  <li>On Linux, gives your own login a PostgreSQL role that may create databases and users. The exact commands
+    are saved in <code>~/.odoo-devkit/system-setup.sh</code>. Read that file to see what ran as administrator.</li>
+  <li>Writes inside the workspace folder and <code>.odoo-devkit</code> in your home folder. Nothing else.</li>
+</ul>
+<div class="note"><strong>Development only.</strong> The passwords here (<code>odoo</code>, <code>admin</code>,
+<code>postgres</code>) are simple on purpose, for a laptop that only you use. Never deploy a server with them.</div>
+<p>Odojo is a community tool crafted by Ebrahiem Abdellatef. It is not made or endorsed by Odoo S.A.</p>
+</main>
+</body>
+</html>
